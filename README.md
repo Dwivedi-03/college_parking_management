@@ -47,6 +47,13 @@ The schema demonstrates **real-world relational database design**, including nor
 
 ---
 
+## ER Diagram
+
+![ER Diagram](./erd.png)
+
+
+---
+
 ## Key Features
 
 1. **Supports normal and subscriber users**  
