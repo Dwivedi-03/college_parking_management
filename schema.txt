@@ -1,0 +1,156 @@
+Table VEHICLE_CATEGORY {
+  category_id serial [pk]
+  category_name varchar
+  base_rate_per_hour decimal
+  description varchar
+}
+
+Table VEHICLE {
+  vehicle_id serial [pk]
+  registration_number varchar [unique]
+  owner_name varchar
+  owner_phone varchar
+  category_id int [ref: > VEHICLE_CATEGORY.category_id]
+}
+
+Table ACCESS_CATEGORY {
+  access_category_id serial [pk]
+  category_name varchar
+  discount_percentage decimal
+  priority_level int
+  requires_verification boolean
+  description varchar
+}
+
+Table PARKING_ZONE {
+  zone_id serial [pk]
+  zone_name varchar
+  zone_level varchar
+  total_spots int
+  zone_type enum('INDOOR','OUTDOOR','BASEMENT','VIP')
+}
+
+Table SPOT_CATEGORY {
+  spot_category_id serial [pk]
+  category_name varchar
+  is_reserved boolean
+  reserved_for enum('VIP','STAFF','EXHIBITOR','EV','GENERAL')
+  has_ev_charging boolean
+  description varchar
+}
+
+Table PARKING_SPOT {
+  spot_id serial [pk]
+  spot_number varchar
+  is_available boolean
+  is_active boolean
+  zone_id int [ref: > PARKING_ZONE.zone_id]
+  spot_category_id int [ref: > SPOT_CATEGORY.spot_category_id]
+  allowed_vehicle_category_id int [ref: > VEHICLE_CATEGORY.category_id]
+}
+
+Table PARKING_TICKET {
+  ticket_id serial [pk]
+  ticket_number varchar [unique]
+  issue_timestamp datetime
+  qr_code varchar
+  barcode varchar
+  issued_by varchar
+  ticket_status enum('ACTIVE','CLOSED','LOST')
+}
+
+Table USER {
+  user_id serial [pk]
+  full_name varchar
+  email varchar [unique]
+  phone varchar [unique]
+  user_type enum('NORMAL','SUBSCRIBER')
+  registered_at datetime
+  is_active boolean
+}
+
+Table SUBSCRIPTION {
+  subscription_id serial [pk]
+  subscription_name varchar
+  duration_months int
+  price decimal
+  is_active boolean
+}
+
+Table SUBSCRIPTION_BENEFIT {
+  benefit_id serial [pk]
+  subscription_id int [ref: > SUBSCRIPTION.subscription_id]
+  benefit_name varchar
+  benefit_description text
+}
+
+Table USER_SUBSCRIPTION {
+  user_subscription_id serial [pk]
+  user_id int [ref: > USER.user_id]
+  subscription_id int [ref: > SUBSCRIPTION.subscription_id]
+  start_date datetime
+  end_date datetime
+  is_active boolean
+}
+
+Table SUBSCRIPTION_PAYMENT {
+  payment_id serial [pk]
+  user_subscription_id int [ref: > USER_SUBSCRIPTION.user_subscription_id]
+  payment_timestamp datetime
+  amount decimal
+  payment_method enum('CASH','UPI','CARD','ONLINE')
+  payment_status enum('PENDING','SUCCESS','FAILED')
+  transaction_id varchar [unique]
+}
+
+Table PARKING_SESSION {
+  session_id serial [pk]
+  entry_timestamp datetime
+  exit_timestamp datetime
+  duration_minutes int
+  is_active boolean
+  vehicle_id int [ref: > VEHICLE.vehicle_id]
+  spot_id int [ref: > PARKING_SPOT.spot_id]
+  access_category_id int [ref: > ACCESS_CATEGORY.access_category_id]
+  ticket_id int [ref: > PARKING_TICKET.ticket_id, unique]
+  user_id int [ref: > USER.user_id]
+  is_subscriber boolean
+}
+
+Table PAYMENT {
+  payment_id serial [pk]
+  payment_timestamp datetime
+  amount decimal
+  base_amount decimal
+  discount_amount decimal
+  payment_method enum('CASH','UPI','CARD','ONLINE')
+  payment_status enum('PENDING','SUCCESS','FAILED')
+  transaction_id varchar
+  session_id int [ref: > PARKING_SESSION.session_id, unique]
+}
+
+Table SPOT_AVAILABILITY_LOG {
+  log_id serial [pk]
+  timestamp datetime
+  status_change enum('OCCUPIED','FREE','RESERVED')
+  changed_by varchar
+  reason varchar
+  spot_id int [ref: > PARKING_SPOT.spot_id]
+  session_id int [ref: > PARKING_SESSION.session_id]
+}
+
+Table EVENT_DETAILS {
+  event_id serial [pk]
+  event_name varchar
+  start_date date
+  end_date date
+  event_status enum('UPCOMING','ACTIVE','COMPLETED')
+  venue_name varchar
+}
+
+Table SESSION_EVENT {
+  session_event_id serial [pk]
+  session_id int [ref: > PARKING_SESSION.session_id]
+  event_id int [ref: > EVENT_DETAILS.event_id]
+  event_day date
+}
